@@ -1,0 +1,28 @@
+{
+  "name": "pact-2027",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-06-01",
+
+  // The front end (HTML/CSS/JS) lives in ./public.
+  // The Worker runs first only for "/" (to set the share image URL) and for /api/*.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/api/*"]
+  },
+
+  // Storage: Cloudflare D1 (free tier is plenty).
+  // After running `npx wrangler d1 create pact-2027`, paste the printed database_id below.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pact-2027",
+      "database_id": "efbddb81-79f4-4a5c-97f5-b86109301673"
+    }
+  ],
+
+  // Daily cleanup (03:00 UTC): deletes goals older than 30 days.
+  "triggers": { "crons": ["0 3 * * *"] },
+
+  "observability": { "enabled": true }
+}

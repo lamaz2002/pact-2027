@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ميثاق ٢٠٢٧ | 2027 Stranger Pact</title>
+  <meta name="description" content="اكتب هدفك لـ٢٠٢٧ ونربطه بخيط أحمر مع هدف غريب. Tie your 2027 goal to a stranger's with a red thread. No accounts.">
+  <meta name="theme-color" content="#F6F0FF">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ميثاق ٢٠٢٧ | 2027 Stranger Pact">
+  <meta property="og:description" content="اربط هدفك لـ٢٠٢٧ بغريب بخيط أحمر. Tie your 2027 goal to a stranger's.">
+  <meta property="og:image" content="/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ميثاق ٢٠٢٧ | 2027 Stranger Pact">
+  <meta name="twitter:description" content="اربط هدفك لـ٢٠٢٧ بغريب بخيط أحمر. Tie your 2027 goal to a stranger's.">
+  <meta name="twitter:image" content="/og.png">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="night" aria-hidden="true"><div id="stars"></div></div>
+  <div id="sky" aria-hidden="true"></div>
+
+  <button id="langBtn" class="lang" type="button"></button>
+
+  <main id="app">
+    <!-- 1. The one action -->
+    <section id="form" class="screen">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 2 C44 14 20 24 32 36" fill="none" stroke="#D63E8C" stroke-width="3" stroke-linecap="round"/>
+        <g transform="translate(32 40)">
+          <ellipse cx="-9" cy="-2" rx="10" ry="5.5" transform="rotate(-28 -9 -2)" fill="#D63E8C" stroke="#fff" stroke-width="1.5"/>
+          <ellipse cx="9" cy="-2" rx="10" ry="5.5" transform="rotate(28 9 -2)" fill="#D63E8C" stroke="#fff" stroke-width="1.5"/>
+          <path d="M-2 4 L-8 17 M2 4 L8 17" stroke="#D63E8C" stroke-width="3" stroke-linecap="round"/>
+          <circle r="5.5" fill="#B52B73"/>
+        </g>
+      </svg>
+      <h1 id="tTitle"></h1>
+      <p id="tTag" class="tag"></p>
+
+      <form id="goalForm" autocomplete="off" novalidate>
+        <label class="sr" for="goal" id="tLabel"></label>
+        <div class="field">
+          <input id="goal" name="goal" type="text" maxlength="60" enterkeyhint="send" inputmode="text">
+          <span id="count" class="count" aria-hidden="true">0/60</span>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+        <button id="submit" class="btn primary" type="submit"></button>
+      </form>
+
+      <p id="counter" class="counter"></p>
+      <p id="foot" class="foot"></p>
+    </section>
+
+    <!-- 2. The pact + finale -->
+    <section id="pact" class="screen" hidden>
+      <h2 id="pactTitle" class="pact-title"></h2>
+      <div class="gold"></div>
+
+      <div id="pairs" class="pairs">
+        <article class="card mine">
+          <div class="who" id="whoMine"></div>
+          <p class="goal" id="goalMine"></p>
+        </article>
+
+        <svg id="thread" class="thread" aria-hidden="true">
+          <path id="p1" class="th p1"/>
+          <path id="p2" class="th p2"/>
+          <circle id="a1" class="anchor a1" r="5"/>
+          <circle id="a2" class="anchor a2" r="5"/>
+          <g id="knot">
+            <circle class="pulse" r="14"/>
+            <g class="knot-pop">
+              <ellipse cx="-9" cy="-2" rx="10" ry="5.5" transform="rotate(-28 -9 -2)"/>
+              <ellipse cx="9" cy="-2" rx="10" ry="5.5" transform="rotate(28 9 -2)"/>
+              <path class="tails" d="M-2 4 L-8 17 M2 4 L8 17"/>
+              <circle class="core" r="5.5"/>
+            </g>
+          </g>
+        </svg>
+
+        <article class="card theirs">
+          <div class="who" id="whoTheirs"></div>
+          <p class="goal" id="goalTheirs"></p>
+          <div class="ago" id="ago"></div>
+        </article>
+      </div>
+
+      <p id="caption" class="caption"></p>
+
+      <div id="actions" class="actions">
+        <button id="shareBtn" class="btn primary" type="button"></button>
+        <div class="row">
+          <button id="dlBtn" class="btn ghost" type="button"></button>
+          <button id="againBtn" class="btn ghost" type="button"></button>
+        </div>
+        <button id="reportBtn" class="link" type="button"></button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript><p style="text-align:center;padding:2rem">JavaScript is required · يلزم تفعيل جافاسكربت</p></noscript>
+  <script src="/app.js" defer></script>
+</body>
+</html>
