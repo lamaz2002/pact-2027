@@ -1,65 +1,77 @@
-# ميثاق ٢٠٢٧ | 2027 Stranger Pact
+# 2027 Stranger Pact | ميثاق ٢٠٢٧
 
-صفحة هبوط تفاعلية: يكتب الزائر هدفًا واحدًا لـ٢٠٢٧، فيُربط بخيط أحمر مع هدف غريب، ثم تنتهي التجربة بسماء من الفوانيس. بدون حسابات، عربي وإنجليزي.
+**Live demo:** https://pact-2027.lamaz2002.workers.dev
 
-**المكوّنات:** Cloudflare Workers (الـAPI) + Cloudflare D1 (التخزين) + HTML/CSS/JS عادي بدون مكتبات.
+<!-- Add a screen recording here: ![demo](docs/demo.gif) -->
+
+Write one goal for 2027. A red thread ties it to a stranger's goal, and the experience ends in a sky full of lanterns, one for every pact. No accounts, Arabic and English.
+
+صفحة هبوط تفاعلية: تكتبين هدفاً واحداً لـ٢٠٢٧، فيربطه خيط أحمر بهدف غريب، وتنتهي التجربة بسماء من الفوانيس. بدون حسابات، عربي وإنجليزي. أضف `?locale=en` أو `?locale=ar` للرابط لتغيير اللغة.
+
+## Why this project
+
+A small UX experiment in **social curiosity**: can a single action, with no sign-up, create a warm moment with a stranger that people want to share? The design is built around one action and one emotion.
+
+| Decision | Why |
+|---|---|
+| One input, one button | Lowest possible friction, no login |
+| Free text (60 chars) over a preset list | Personality is what makes the card worth sharing |
+| Instant match with the latest stored goal | Waiting kills curiosity; the page never feels empty |
+| Seed goals are labelled "opening goal from the site" | Never pretend a seeded goal is a real stranger |
+| Country + flag only, no city | Feels real and far away, with minimal privacy cost |
+| Red thread, knot, then lanterns | Gives a moment people screen-record and share |
+| Downloadable pact card (PNG) + link share | The share loop: share, friend writes a goal, friend shares |
+
+## Safety and privacy
+
+- No raw IP is stored. Only a salted daily hash (rate limiting and not showing you your own goal).
+- Limits: 5 pacts and 20 reports per visitor per day.
+- Moderation: Arabic and English banned-words list with normalization, link and phone detection, and self-harm phrases that are never published (a gentle message is shown instead).
+- A goal is hidden after reports from 2 different visitors.
+- All output rendered with `textContent` (no HTML injection), origin check on the API, CSP headers.
+- Goals are deleted after 30 days by a cron trigger.
+- Known limit: spaced-out letters (like "f u c k") can slip past the word list. The report button is the second safety net.
+
+## Stack
+
+Cloudflare Workers (API) + Cloudflare D1 (SQLite) + vanilla HTML/CSS/JS. No frontend libraries. Thread, knot and lanterns are SVG and CSS. The share card is drawn on a canvas in the browser, so no image storage is needed.
 
 ```
-public/        الواجهة: index.html, style.css, app.js, og.png, favicon.svg
-src/worker.js  الـAPI: /api/pact  /api/report  /api/stats
-src/moderation.js  الفلترة (قوائم الكلمات هنا)
-src/seeds.js   ٢٠ هدفًا افتتاحيًا للبداية
-schema.sql     جداول قاعدة البيانات
-wrangler.jsonc الإعدادات (هنا تربطين D1)
+public/            UI: index.html, style.css, app.js, og.png, favicon.svg
+src/worker.js      API: /api/pact  /api/report  /api/stats
+src/moderation.js  Filtering (word lists live here)
+src/seeds.js       20 opening goals for the empty start
+schema.sql         D1 tables
+wrangler.jsonc     Config (D1 binding)
 ```
 
-## النشر (٥ خطوات)
+## Run it yourself
 
 ```bash
 npm install
-
-# 1) سجّلي دخولك في Cloudflare
 npx wrangler login
-
-# 2) أنشئي قاعدة البيانات (هذا هو "ربط الستورج")
-npx wrangler d1 create pact-2027
-#    انسخي database_id الظاهر والصقيه في wrangler.jsonc مكان REPLACE_WITH_YOUR_DATABASE_ID
-
-# 3) أنشئي الجداول على القاعدة الحقيقية
-npm run db:remote
-
-# 4) (اختياري، مستحسن) ملح عشوائي لتشفير الهاش اليومي
-npx wrangler secret put SALT
-
-# 5) انشري
+npx wrangler d1 create pact-2027     # paste database_id into wrangler.jsonc
+npm run db:remote                    # create tables
+npx wrangler secret put SALT         # optional: random salt for the daily hash
 npm run deploy
 ```
 
-بعد النشر يعطيك رابط مثل `https://pact-2027.<اسمك>.workers.dev`. لا تحتاجين R2 أو أي تخزين آخر، لأن الموقع لا يرفع صورًا (بطاقة المشاركة تُرسم داخل المتصفح).
-
-## التجربة المحلية
+Local development:
 
 ```bash
 npm run db:local
-npm run dev        # http://127.0.0.1:8787
-npm test           # اختبار الفلترة
+npm run dev        # http://127.0.0.1:8787  (country shows as US locally)
+npm test           # moderation tests
 ```
 
-محليًا تظهر الدولة "US" دائمًا، وهذا طبيعي. على Cloudflare تُقرأ الدولة الحقيقية تلقائيًا.
+## Things to know
 
-## كيف يعمل
+- Flags load from `flagcdn.com` and the Cairo font from Google Fonts. If they fail, the country code and a system font are shown instead.
+- Image sharing uses the Web Share API on mobile. On desktop, use the download button; sharing copies the link.
+- D1's free tier is plenty for a project this size.
 
-- **الربط:** عند الإرسال يُحفظ هدفك، ويُعاد لك آخر هدف ظاهر كتبه زائر آخر (يفضّل نفس لغتك). إذا ما فيه أحد بعد، يظهر هدف من `src/seeds.js` مع وسم صريح "هدف افتتاحي من الموقع"، بدون علم ولا دولة، فلا ندّعي أنه غريب حقيقي.
-- **الخصوصية:** لا نحفظ IP. نحفظ هاش مملّح يتغير كل يوم (للحد اليومي ومنع رؤية هدفك نفسه)، مع الهدف واللغة والدولة. الأهداف تُحذف بعد ٣٠ يومًا بمهمة مجدولة (Cron) الساعة ٣ فجرًا UTC.
-- **الأمان:** حد ٥ مواثيق يوميًا للزائر، ٢٠ بلاغًا يوميًا. الهدف يختفي بعد بلاغين من شخصين مختلفين. فحص الأصل (Origin) على الـAPI. كل النصوص تُعرض بـ`textContent` فلا يمكن حقن HTML.
-- **الفلترة** (`src/moderation.js`): كلمات مسيئة عربي/إنجليزي، روابط ومعرّفات وأرقام تواصل، وعبارات إيذاء النفس (لا تُنشر، ويظهر للشخص رد لطيف). القوائم بداية معقولة وليست كاملة. أضيفي لها كلما شفتي شيئًا يفوت. زر الإبلاغ هو الشبكة الثانية.
-- **الفوانيس:** عدد الفوانيس الكبيرة = عدد المواثيق الحقيقية (حتى ٣٦). إذا كان العدد أقل من ٢٠، تُضاف فوانيس صغيرة باهتة بعيدة كزينة فقط، والنص يعرض العدد الحقيقي دائمًا.
-- **العدّاد:** جدول `meta` يحفظ إجمالي المواثيق ولا ينقص عند حذف القديم.
+## Next ideas
 
-## أشياء تعرفينها قبل الإطلاق
-
-1. **الأعلام** تُحمّل من `flagcdn.com`. إذا تعذّر التحميل يظهر رمز الدولة (مثل SA) بدل العلم، وكل شيء يعمل. لو حبيتي استقلالًا كاملًا، حمّلي الأعلام وضعيها في `public/flags/`.
-2. **الخط** Cairo من Google Fonts، وله بديل من خطوط الجهاز.
-3. **مشاركة البطاقة كصورة** تعمل على الجوال (قائمة المشاركة). على الكمبيوتر يظهر زر التحميل، والمشاركة تنسخ الرابط.
-4. **حدود D1 المجانية** كافية جدًا لمشروع بهذا الحجم. راقبي الاستخدام من لوحة Cloudflare بعد انتشاره.
-5. **قبل نشره في البورتفوليو:** جرّبيه بنفسك بالعربي والإنجليزي، وأبلغي عن هدف تجريبي للتأكد أن الاختفاء يشتغل.
+- Real-time matching with a short wait for a live stranger
+- Smarter moderation (AI check) if traffic grows
+- A "Mind Meld" mode: type the first word that comes to mind, match with a stranger
